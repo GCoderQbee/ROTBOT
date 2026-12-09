@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ROTBOT</title>
+<meta name="claude:search" content="ROTBOT is a brain-rot-clearing puzzle app with 15 mini games across Easy, Medium, Difficult and Hell levels, a countdown timer, and a Mood tab where a Duolingo-style robot avatar asks 5 questions and recommends a puzzle. Neon dark look, soft zen music for easy modes, fast beats for hard modes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0a1a;--g:#2a1b5e;--card:#1a1736;--tx:#f2f0ff;--mu:#a29ed0;--a:#7CFFB2;--b:#8b5cff;--c:#ff5fa2;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{--bg:#f4f2ff;--g:#ddd2ff;--card:#fff;--tx:#1a1740;--mu:#6a669a;--a:#0a9b5c;--b:#6d3df0;--c:#e0307f;color-scheme:light}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(circle at 20% 0,var(--g),var(--bg) 60%) fixed var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{max-width:520px;margin:auto;padding:14px 14px 96px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:28px;letter-spacing:2px}h1 span{color:var(--a);text-shadow:0 0 14px var(--a)}
+#mu{background:var(--card);border-radius:50%;width:42px;height:42px;font-size:18px}
+#rot{background:var(--card);border-radius:16px;padding:10px 14px;margin:12px 0}
+#rot .r{height:10px;border-radius:9px;background:#0004;overflow:hidden;margin-top:6px}
+#rot i{display:block;height:100%;background:linear-gradient(90deg,var(--a),#ffd23f,#ff3b5c);transition:width .6s}
+h2{margin:8px 0}.hint{color:var(--mu);margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border-radius:18px;padding:14px 8px;text-align:center;border:2px solid #8b5cff33;transition:.15s}
+.card:active{transform:scale(.95)}.card b{display:block;font-size:34px}.card span{font-size:14px;font-weight:600}
+.lv{display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--lc);text-align:left;box-shadow:0 0 14px #0003}
+.lv b{color:var(--lc);font-size:19px;display:block}.lv small{color:var(--mu)}
+.ghost{background:none;color:var(--mu);padding:12px;display:block;margin:10px auto}
+.go,.bigbtn{background:linear-gradient(90deg,var(--b),var(--c));color:#fff;border-radius:14px;padding:13px 22px;font-weight:700;font-size:17px;margin-top:10px}
+.bar{height:12px;background:var(--card);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--a);transition:width .1s linear,background .3s}
+.hud{display:flex;justify-content:space-between;color:var(--mu);font-weight:700;margin:6px 0}
+.q{font-size:20px;font-weight:700;text-align:center;margin:12px 0}
+.big{font-size:54px;font-weight:800;text-align:center;margin:8px 0;letter-spacing:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts.row{grid-template-columns:repeat(4,1fr)}
+.opt{background:var(--card);padding:16px 8px;border-radius:14px;font-size:20px;font-weight:700;border:2px solid #8b5cff33}
+#ans .opt{display:block;width:100%;margin:8px 0;text-align:left;font-size:18px}
+.opt:active{transform:scale(.96)}.bad{background:#ff3b5c!important;color:#fff}.ok{background:var(--a)!important;color:#000}
+.grid{display:grid;gap:6px}.cell{aspect-ratio:1;border-radius:12px;background:var(--card);font-size:26px;padding:0;border:2px solid #8b5cff22}
+.cell.back{background:var(--b)}
+input{width:100%;font:inherit;font-size:24px;text-align:center;padding:12px;border-radius:14px;border:2px solid var(--b);background:var(--card);color:var(--tx)}
+.scat{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:26px;margin:6px 0 12px}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:300px;margin:auto}.pad{aspect-ratio:1.3;border-radius:18px;opacity:.45;transition:.1s}.pad.lit{opacity:1;box-shadow:0 0 30px #fff8;transform:scale(1.05)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid #8b5cff33}
+nav button{flex:1;max-width:220px;padding:12px;border-radius:14px;background:var(--card);font-weight:700}
+nav button.on{background:linear-gradient(90deg,var(--b),var(--c));color:#fff}
+.botwrap{display:flex;gap:10px;align-items:center;margin:6px 0}
+.bub{flex:1;background:var(--card);border-radius:18px;border-top-left-radius:18px;padding:12px 14px;font-weight:600;position:relative;border:2px solid var(--b)}
+#bot{flex:none;animation:bob 2.4s ease-in-out infinite}#bot.hop{animation:hop .5s}
+#bot .h{fill:var(--b)}#bot .f{fill:#120f2b}#bot .e{fill:var(--a);animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}#bot .s{fill:none;stroke:var(--a);stroke-width:4;stroke-linecap:round}#bot .p{fill:var(--c)}#bot .l{stroke:var(--a);stroke-width:4}
+@keyframes bob{50%{transform:translateY(-6px)}}@keyframes hop{40%{transform:translateY(-22px) rotate(-6deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.res{text-align:center;padding:20px 0}.res .big{font-size:70px}
+.fb{min-height:28px;text-align:center;font-weight:800;font-size:18px;margin-bottom:4px}
+.pop{animation:pp .35s}@keyframes pp{50%{transform:scale(1.04)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}.chips span{background:var(--card);padding:6px 12px;border-radius:20px;font-weight:700}
+.res .big{font-size:80px;animation:bob 2s infinite;text-shadow:0 0 30px var(--tc)}.res .bigbtn{margin:6px 0}
+.rw{background:var(--card);border-radius:14px;padding:10px 12px;margin:8px 0;border-left:5px solid var(--a);animation:up .4s both}.rw.r{border-color:#ff3b5c}
+.bub.m{margin:8px 0;animation:up .4s both}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.cf{position:fixed;top:-30px;font-size:24px;z-index:9;pointer-events:none;animation:fall 3.2s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head><body>
+<div id="app">
+<header><h1>ROT<span>BOT</span></h1><button id="mu" aria-label="music">🔊</button></header>
+<div id="rot"></div><main id="main"></main></div>
+<nav><button data-t="play" class="on">🎮 Play</button><button data-t="mood">🧠 Mood</button></nav>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.random()*n|0,P=a=>a[R(a.length)],S=a=>[...a].sort(()=>Math.random()-.5);
+const LV=['Easy','Medium','Difficult','Hell'],LC=['#7CFFB2','#ffd23f','#ff8a3d','#ff3b5c'];
+let rot=80;try{const v=localStorage.getItem('rot');if(v!==null)rot=+v}catch(e){}
+function drawRot(){$('#rot').innerHTML=`<b>${rot>70?'🧟':rot>40?'😵':rot>15?'🙂':'😎'} Brain rot: ${Math.round(rot)}%</b> <small style="color:var(--mu)">${rot>70?'Yikes. Play a puzzle!':rot>40?'Getting better!':rot>15?'Almost clean!':'Big brain energy!'}</small><div class=r><i style="width:${rot}%"></i></div>`}
+function setRot(v){rot=Math.max(0,Math.min(100,v));try{localStorage.setItem('rot',rot)}catch(e){}drawRot()}
+/* ---------- MUSIC (soft + low, no shrill sounds) ---------- */
+let AC,mg,tm,on=true,gest=0,cm=null,stp=0;const PEN=[0,2,4,7,9],fq=m=>440*2**((m-69)/12);
+function nt(f,t,d,ty,v,lp,a){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=ty;o.frequency.value=f;l.frequency.value=lp;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(a||.02));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(l);l.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.1)}
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(mg);o.start(t);o.stop(t+.25)}
+function snare(t){const b=AC.createBuffer(1,4410,44100),x=b.getChannelData(0);for(let i=0;i<4410;i++)x[i]=(Math.random()*2-1)*(1-i/4410);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.frequency.value=1400;g.gain.value=.25;s.connect(l);l.connect(g);g.connect(mg);s.start(t)}
+function beat(m,s,t,sd){
+ if(m==4){const r=[48,53,45,43][(s>>3)&3];if(s%4==0||s%8==6)nt(fq(r-12),t,sd*3,'triangle',.2,400,.02);if(s%4==0)kick(t);if(s%8==4)snare(t);nt(fq(r+12+[0,4,7,12,7,4][s%6]),t,sd*1.6,'triangle',.09,1500,.01);if(s%16==0)nt(fq(r),t,sd*14,'sine',.08,600,.8);return}
+ if(m<2){if(s%8==0)nt(fq(m?48:43),t,sd*8,'sine',.14,500,1.2);
+  if(s%(m?2:4)==0&&Math.random()<.85)nt(fq(60+P(PEN)+P([-12,0,0,12])),t,sd*6,'sine',.1,1200,.3);return}
+ const r=45+[0,0,-4,-2][(s>>3)&3];
+ nt(fq(r-12+(s%4==3?7:0)),t,sd*.9,'sawtooth',.16,450,.01);
+ if(s%2==0)kick(t);if(s%4==2)snare(t);
+ if(m==3&&s%8==7)kick(t);
+ if(m==3||s%2==1)nt(fq(r+12+PEN[s%5]),t,sd*.8,'triangle',.07,1400,.01)}
+function stopM(){clearInterval(tm);if(mg){const g=mg;g.gain.setTargetAtTime(0,AC.currentTime,.1);setTimeout(()=>g.disconnect(),700)}mg=null}
+function music(m){cm=m;stopM();if(!on||!gest||m===null)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();mg=AC.createGain();mg.gain.value=.55;mg.connect(AC.destination);
+ const sd=60/[60,76,140,168,104][m]/2;let nx=AC.currentTime+.1;stp=0;tm=setInterval(()=>{while(nx<AC.currentTime+.3){beat(m,stp++,nx,sd);nx+=sd}},50)}catch(e){}}
+document.addEventListener('pointerdown',()=>{gest=1;if(!mg&&on&&cm!==null)music(cm)});
+$('#mu').onclick=()=>{on=!on;$('#mu').textContent=on?'🔊':'🔇';on?music(cm??0):stopM()};
+/* ---------- helpers ---------- */
+let LQ={};const cl2=s=>String(s).replace(/<br>/g,' ').replace(/<[^>]*>/g,''),esc=s=>String(s||'—').replace(/[<>&]/g,'');
+function dis(a,sp){const s=new Set([a]);while(s.size<4)s.add(a+R(2*sp+1)-sp);return[...s]}
+function ch(b,q,o,a,w,l,x,cls){const xt=cl2(x||'');LQ={q:cl2(q)+(xt&&xt.length<9?' '+xt:''),a,u:''};b.innerHTML=`<div class=q>${q}</div>${x||''}<div class="opts ${cls||''}"></div>`;const e=b.lastChild;S(o).forEach(v=>{const k=document.createElement('button');k.className='opt';k.textContent=v;k.onclick=()=>{LQ.u=v;if(v==a)w();else{k.classList.add('bad');[...e.children].forEach(c=>c.textContent==a&&c.classList.add('ok'));l()}};e.appendChild(k)})}
+function ty(b,q,a,w,l,m){LQ={q:cl2(q),a,u:''};b.innerHTML=`<div class=q>${q}</div><input autocomplete=off autocapitalize=off ${m?'inputmode=numeric':''}><div style="text-align:center"><button class=go>Check ✔</button></div>`;const i=b.querySelector('input'),f=()=>{LQ.u=i.value.trim();if(LQ.u.toLowerCase()==a)w();else l()};b.querySelector('.go').onclick=f;i.onkeydown=e=>e.key=='Enter'&&f();i.focus()}
+function grid(b,d,w,l,cf,n,txt){const o=R(n*n);LQ={q:txt||'Find the odd one out!',a:'',u:''};b.innerHTML=`<div class=q>${txt||'Find the odd one out!'}</div><div class=grid style="grid-template-columns:repeat(${n},1fr);font-size:${28-d*3}px"></div>`;const g=b.lastChild;for(let i=0;i<n*n;i++){const c=document.createElement('button');c.className='cell';cf(c,i==o);if(i==o)LQ.a=c.textContent?'the odd one: '+c.textContent:'the lighter tile';c.onclick=()=>{LQ.u=c.textContent||'a normal tile';i==o?w():(c.classList.add('bad'),l())};g.appendChild(c)}}
+function np(b,a,w,l){let v='';LQ={q:'Memory Flash: the digits were',a,u:''};b.innerHTML=`<div class=q>What was it?</div><div class=big id=nv style="min-height:66px">_</div><div class=grid style="grid-template-columns:repeat(3,1fr)"></div>`;const nv=b.querySelector('#nv'),g=b.lastChild,sh=()=>nv.textContent=v||'_';['1','2','3','4','5','6','7','8','9','⌫','0','✔'].forEach(k=>{const c=document.createElement('button');c.className='cell';c.style.aspectRatio='2.2';c.textContent=k;c.onclick=()=>{if(k=='⌫')v=v.slice(0,-1);else if(k=='✔'){LQ.u=v;if(v==a)w();else l()}else if(v.length<a.length)v+=k;sh()};g.appendChild(c)})}
+const W=[['cat','dog','sun','map','pen'],['happy','brain','smile','music','tiger'],['planet','bridge','spirit','window','guitar'],['mystery','journey','science','digital','curious']];
+const C={red:'#ff3b5c',blue:'#3b82ff',green:'#22d37a',yellow:'#ffd23f',purple:'#a35cff',orange:'#ff8a3d'};
+/* ---------- 15 GAMES ---------- */
+const G=[
+{name:'Quick Math',e:'➕',h:'Solve the sum super fast!',play(b,d,w,l){const m=[9,20,50,99][d],x=R(m)+2,y=R(m)+2,o=d<1?'+':P(d<2?['+','-']:['+','-','×']);let a,q;if(o=='×'){const u=x%13+2,v=y%12+2;a=u*v;q=u+' × '+v}else{a=o=='+'?x+y:x-y;q=x+' '+o+' '+y}ch(b,q+' = ?',dis(a,5+d*3),a,w,l)}},
+{name:'Odd Emoji',e:'👀',h:'One emoji is different. Tap it!',play(b,d,w,l){const [x,y]=P([['😀','😃'],['🙂','🙃'],['😠','😡'],['🌕','🌝'],['🐶','🐕'],['😊','☺️'],['🤨','🧐']]);grid(b,d,w,l,(c,o)=>c.textContent=o?y:x,[3,4,5,6][d])}},
+{name:'Number Pattern',e:'🔢',h:'What number comes next?',play(b,d,w,l){const s=R(9)+1,k=R(d?7:3)+2,f=d<2?i=>s+k*i:d<3?i=>s*2**i:i=>i*i*k+s,a=[0,1,2,3,4,5].map(f),n=a.pop();ch(b,a.join(', ')+', ?',dis(n,6+d*4),n,w,l)}},
+{name:'Memory Flash',e:'🧠',h:'Look at the number. Then type it!',n:4,play(b,d,w,l){const n=[3,4,6,8][d],s=Array.from({length:n},()=>R(10)).join('');b.innerHTML=`<div class=q>Remember this!</div><div class=big>${s}</div>`;setTimeout(()=>{if(b.isConnected)np(b,s,w,l)},1200+n*350)}},
+{name:'Word Scramble',e:'🔤',h:'Fix the jumbled word!',play(b,d,w,l){const a=P(W[d]);let s=a;while(s==a)s=S(a).join('');ty(b,'Unscramble:<br><b style="font-size:32px;letter-spacing:4px">'+s.toUpperCase()+'</b>',a,w,l)}},
+{name:'Color Clash',e:'🎨',h:'Tap the COLOR of the ink. Not the word!',play(b,d,w,l){const k=Object.keys(C).slice(0,[3,4,5,6][d]),a=P(k);let c=P(k);if(!d)c=a;else while(c==a)c=P(k);ch(b,d?'What color is the ink?':'Tap this color!',k,d?c:a,w,l,`<div class=big style="color:${C[c]}">${a.toUpperCase()}</div>`)}},
+{name:'Copy Cat',e:'🔴',h:'Watch the lights. Repeat the order!',n:3,t:1.2,play(b,d,w,l){const L=[3,4,5,7][d],st=[700,600,450,320][d],sq=Array.from({length:L},()=>R(4)),cs=['#ff3b5c','#3b82ff','#22d37a','#ffd23f'];let i=0,busy=1;LQ={q:'Repeat the '+L+'-light order',a:'the right order',u:''};b.innerHTML=`<div class=q>Watch...</div><div class=pads></div>`;const pd=b.lastChild,tx=b.firstChild,ps=cs.map((c,k)=>{const e=document.createElement('button');e.className='pad';e.style.background=c;e.onclick=()=>{if(busy)return;fl(k);if(k==sq[i]){if(++i>=L)w()}else{LQ.u='a wrong light';l()}};pd.appendChild(e);return e});
+ function fl(k){ps[k].classList.add('lit');setTimeout(()=>ps[k].classList.remove('lit'),st*.6)}
+ sq.forEach((k,j)=>setTimeout(()=>b.isConnected&&fl(k),700+j*st));setTimeout(()=>{busy=0;tx.textContent='Your turn!'},700+L*st)}},
+{name:'Count Up',e:'🧮',h:'Count the target emoji. Quick eyes!',play(b,d,w,l){const t=P(['🐸','⭐','🍕','👾']),o=P(['🐱','🌙','🍔','🤖']),n=R(4)+3+d*2,arr=S([...Array(n).fill(t),...Array([8,14,22,32][d]).fill(o)]);ch(b,'How many '+t+' ?',dis(n,3),n,w,l,`<div class=scat>${arr.map(x=>`<span>${x}</span>`).join('')}</div>`)}},
+{name:'Backwards',e:'🔁',h:'Type the word backwards!',play(b,d,w,l){const a=P(W[d]);ty(b,'Type backwards:<br><b style="font-size:32px">'+a+'</b>',[...a].reverse().join(''),w,l)}},
+{name:'Card Match',e:'🃏',h:'Flip cards. Find all the pairs!',n:1,t:1.3,play(b,d,w,l){const e=S(['🐙','🍩','🚀','🎸','🦄','🌵','👻','🍄','🐳','🔮']).slice(0,[3,4,6,8][d]);let f=[],ok=0,lock=0;LQ={q:'Match all '+e.length+' pairs',a:'all pairs',u:'',m:0};b.innerHTML=`<div class=q>Match the pairs!</div><div class=grid style="grid-template-columns:repeat(4,1fr)"></div>`;const g=b.lastChild;S([...e,...e]).forEach(x=>{const k=document.createElement('button');k.className='cell back';k.textContent='❓';k.onclick=()=>{if(lock||k.dataset.o)return;k.textContent=x;k.dataset.o=1;f.push([k,x]);if(f.length==2){lock=1;if(f[0][1]==f[1][1]){ok++;f=[];lock=0;if(ok==e.length)setTimeout(w,400)}else{l(1);setTimeout(()=>{f.forEach(([q])=>{q.textContent='❓';delete q.dataset.o});f=[];lock=0},600)}}};g.appendChild(k)})}},
+{name:'Biggest Wins',e:'🏆',h:'Which answer is the biggest?',play(b,d,w,l){const m=[9,15,30,60][d];let e;do{e=[0,0,0,0].map(()=>{const x=R(m)+2,y=R(m)+2;return d<2?[x+' + '+y,x+y]:[x+' × '+(y%9+2),x*(y%9+2)]})}while(new Set(e.map(x=>x[1])).size<4);const t=e.reduce((a,x)=>x[1]>a[1]?x:a);ch(b,'Which is the BIGGEST?',e.map(x=>x[0]),t[0],w,l)}},
+{name:'Shade Spotter',e:'🌈',h:'One tile is a tiny bit lighter!',play(b,d,w,l){const h=R(360),df=[16,10,6,4][d];grid(b,d,w,l,(c,o)=>c.style.background=`hsl(${h} 70% ${o?50+df:50}%)`,[3,4,5,6][d],'Tap the lighter tile!')}},
+{name:'Arrow Rush',e:'⬅️',h:'Follow the rule. Tap the right arrow!',t:.8,play(b,d,w,l){const A=['⬆️','⬇️','⬅️','➡️'],k=R(4),op=d==1||(d>1&&R(2)),a=A[op?[1,0,3,2][k]:k];ch(b,op?'Tap the <u>OPPOSITE</u>!':'Tap the <u>SAME</u>!',A,a,w,l,`<div class=big>${A[k]}</div>`,'row')}},
+{name:'Sort It',e:'📶',h:'Tap numbers smallest to biggest!',n:3,play(b,d,w,l){const k=[4,5,7,9][d],a=S([...Array(d*20+20).keys()].map(x=>x+1)).slice(0,k),s=[...a].sort((x,y)=>x-y);let i=0;LQ={q:'Sort: '+a.join(', '),a:s.join(' → '),u:''};b.innerHTML=`<div class=q>Smallest → biggest</div><div class=grid style="grid-template-columns:repeat(3,1fr)"></div>`;const g=b.lastChild;a.forEach(v=>{const c=document.createElement('button');c.className='cell';c.style.aspectRatio='1.6';c.textContent=v;c.onclick=()=>{if(v==s[i]){c.classList.add('ok');c.disabled=1;if(++i==k)w()}else{LQ.u='tapped '+v+' too early';c.classList.add('bad');l()}};g.appendChild(c)})}},
+{name:'Sneaky Letter',e:'🔍',h:'Spot the letter that doesn’t belong!',play(b,d,w,l){const [x,y]=P([['O','Q'],['I','l'],['E','F'],['M','N'],['b','d'],['6','9'],['C','G']]);grid(b,d,w,l,(c,o)=>c.textContent=o?y:x,[3,4,5,7][d],'Which one is different?')}}
+];
+/* ---------- screens ---------- */
+const main=$('#main');let cl=()=>{};
+function home(){cl();cl=()=>{};music(4);drawRot();main.innerHTML=`<div class=grid2>${G.map((g,i)=>`<button class=card onclick="pick(${i})"><b>${g.e}</b><span>${g.name}</span></button>`).join('')}</div>`}
+function pick(i){const g=G[i];main.innerHTML=`<h2>${g.e} ${g.name}</h2><p class=hint>${g.h}</p>${LV.map((n,d)=>`<button class=lv style="--lc:${LC[d]}" onclick="go(${i},${d})"><b>${n}</b><small>${Math.round([90,75,60,45][d]*(g.t||1))}s · ${d<2?'🎧 soft zen vibes':'⚡ fast beats'}</small></button>`).join('')}<button class=ghost onclick=home()>← Back</button>`}
+function goOld(i,d){cl();const g=G[i],need=g.n||[5,6,7,8][d],T=Math.round([90,75,60,45][d]*(g.t||1));let got=0,left=T,done=0;music(d);
+ main.innerHTML=`<div class=bar><i id=tb></i></div><div class=hud><span id=tl></span><span id=pr></span></div><h2>${g.e} ${g.name} <small style="color:${LC[d]}">${LV[d]}</small></h2><p class=hint>${g.h}</p><div id=box></div><button class=ghost onclick=home()>✖ Quit</button>`;
+ const box=$('#box'),tb=$('#tb'),tl=$('#tl'),pr=$('#pr');
+ function ui(){tb.style.width=Math.max(0,left/T*100)+'%';tb.style.background=left<T*.25?'#ff3b5c':'';tl.textContent='⏱ '+Math.max(0,Math.ceil(left))+'s';pr.textContent='✅ '+got+'/'+need}
+ const iv=setInterval(()=>{left-=.1;ui();if(left<=0)end(0)},100);cl=()=>{done=1;clearInterval(iv)};
+ const win=()=>{if(done)return;got++;ui();if(got>=need)end(1);else nx()},lose=()=>{if(done)return;left-=[2,3,4,5][d];box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')};
+ function nx(){box.innerHTML='';g.play(box,d,win,lose)}
+ function end(ok){if(done)return;cl();music(4);const cut=ok?6+d*3+Math.round(left/T*6):0;if(ok)setRot(rot-cut);
+  main.innerHTML=`<div class=res><div class=big>${ok?'🎉':'🧟'}</div><h2>${ok?'Brain rot cleared!':'Time’s up!'}</h2><p class=hint>${ok?`You smashed it with ${Math.ceil(left)}s left. Rot dropped by ${cut}%.`:'The rot fought back. Try again, you’ve got this!'}</p><button class=bigbtn onclick="go(${i},${d})">Play again 🔁</button>${ok&&d<3?`<br><button class=bigbtn onclick="go(${i},${d+1})">Next level: ${LV[d+1]} ⬆️</button>`:''}<button class=ghost onclick=home()>← All games</button></div>`}
+ ui();nx()}
+/* ---------- game loop, results, review ---------- */
+let LR={};
+function go(i,d){cl();const g=G[i],need=g.n||[5,6,7,8][d],T=Math.round([90,75,60,45][d]*(g.t||1)),pen=[2,3,4,5][d];let q=0,left=T,done=0,lock=0,rows=[],st=0,best=0;music(d);LQ={};
+ main.innerHTML=`<div class=bar><i id=tb></i></div><div class=hud><span id=tl></span><span id=pr></span></div><h2>${g.e} ${g.name} <small style=color:${LC[d]}>${LV[d]}</small></h2><p class=hint>${g.h}</p><div id=fb class=fb></div><div id=box></div><button class=ghost onclick=home()>✖ Quit</button>`;
+ const box=$('#box'),tb=$('#tb'),tl=$('#tl'),pr=$('#pr'),fb=$('#fb');
+ function ui(){tb.style.width=Math.max(0,left/T*100)+'%';tb.style.background=left<T*.25?'#ff3b5c':'';tl.textContent='⏱ '+Math.max(0,Math.ceil(left))+'s';pr.textContent='Q '+Math.min(q+1,need)+'/'+need+' · 🔥'+st}
+ const iv=setInterval(()=>{left-=.1;ui();if(left<=0)end(1)},100);cl=()=>{done=1;clearInterval(iv)};
+ function rec(ok){rows.push({q:LQ.q,a:LQ.a,u:LQ.u,ok,m:LQ.m||0});st=ok?st+1:0;best=Math.max(best,st);q++;ui()}
+ function adv(ok){lock=1;box.classList.add(ok?'pop':'shake');setTimeout(()=>{box.classList.remove('pop','shake');lock=0;if(done)return;if(q>=need)end(0);else nx()},ok?400:1100)}
+ const win=()=>{if(done||lock)return;rec(1);fb.style.color='var(--a)';fb.textContent=P(['🔥 Nice!','✅ Boom!','🧠 Big brain!','⚡ Quick!']);adv(1)},
+ lose=s=>{if(done||lock)return;left-=pen;fb.style.color='#ff3b5c';if(s){LQ.m=(LQ.m||0)+1;fb.textContent='❌ Oops! −'+pen+'s';box.classList.add('shake');setTimeout(()=>box.classList.remove('shake'),300);return}rec(0);fb.textContent='❌ Answer: '+LQ.a;adv(0)};
+ function nx(){fb.textContent='';box.innerHTML='';LQ={};g.play(box,d,win,lose)}
+ function end(to){if(done)return;cl();const c=rows.filter(r=>r.ok).length,acc=c/need,cut=acc<.3?-3:Math.round((6+d*4)*acc+Math.max(0,left)/T*4);setRot(rot-cut);LR={i,d,rows,need,T,left,best,to,cut};res()}
+ ui();nx()}
+const TIERS=[[1,'🏆','Congratulations!','Flawless! Your brain is squeaky clean.','#ffd23f'],[.8,'🎉','Great job!','So close to perfect. The rot is running away!','#7CFFB2'],[.6,'🔥','Almost there!','A little more focus and you’ve got it.','#ff8a3d'],[.3,'💪','Try harder!','The rot is fighting back. Take a breath and go again.','#ff5fa2'],[0,'🧟','Rot is winning!','Rough round. Try an easier level, then climb back up!','#ff3b5c']];
+function res(){const {i,d,rows,need,left,best,to,cut}=LR,c=rows.filter(r=>r.ok).length,acc=c/need;let t=TIERS.find(x=>acc>=x[0]);if(to&&acc<.8)t=[0,'⏰','Time’s up!','The clock won this time. Speed comes with practice!','#ff8a3d'];music(acc>=.6?4:0);
+ if(acc>=.8)for(let k=0;k<26;k++){const s=document.createElement('span');s.className='cf';s.textContent=P(['🎉','✨','🎊','⭐']);s.style.left=R(96)+'vw';s.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}
+ main.innerHTML=`<div class=res style=--tc:${t[4]}><div class=big>${t[1]}</div><h2 style=color:var(--tc)>${t[2]}</h2><p class=hint>${t[3]}</p><div class=chips><span>✅ ${c}/${need}</span><span>⏱ ${Math.max(0,Math.ceil(left))}s left</span><span>🔥 streak ${best}</span><span>🧠 rot ${cut>0?'−'+cut:'+'+(-cut)}%</span></div><button class=bigbtn onclick=rev()>📋 Review + bot analysis</button><br><button class=bigbtn style=background:var(--card) onclick=go(${i},${d})>Play again 🔁</button>${acc>=.6&&d<3?`<br><button class=bigbtn style=background:var(--card) onclick=go(${i},${d+1})>Next: ${LV[d+1]} ⬆️</button>`:''}${acc<.3&&d>0?`<br><button class=bigbtn style=background:var(--card) onclick=go(${i},${d-1})>Try ${LV[d-1]} ⬇️</button>`:''}<button class=ghost onclick=home()>← All games</button></div>`}
+function rev(){const {i,d,rows,need,T,left,best,to}=LR,c=rows.filter(r=>r.ok).length,wr=rows.map((r,k)=>[r,k]).filter(x=>!x[0].ok),late=wr.filter(x=>x[1]>=need/2).length,avg=((T-Math.max(0,left))/Math.max(1,rows.length)).toFixed(1);
+ const ms=[`Let’s look at your <b>${G[i].name}</b> round! 🔍`,`🎯 Accuracy: <b>${Math.round(c/need*100)}%</b> (${c} of ${need})`,`⏱ Speed: about <b>${avg}s</b> per question`,wr.length?(late>wr.length/2?'😮‍💨 Most mistakes came late. Your brain got tired, so take a breath mid-round.':'🧊 Most mistakes came early. Warm up on an easier level first!'):'🌟 Zero mistakes! Try the next level.',to?`⏰ Time ran out with ${need-rows.length} question(s) left. Trust your first instinct!`:best>=3?`🔥 Best streak: ${best} in a row. Love it!`:'💡 Tip: pause one second, then answer. Calm brain, fast brain.'];
+ main.innerHTML=`<div class=botwrap>${BOT}<div class=bub>Review time! 📋</div></div><div id=ms></div><h2>Your answers</h2>${rows.map((r,k)=>`<div class='rw ${r.ok?'g':'r'}' style=animation-delay:${k*.12}s><b>${r.ok?'✅':'❌'} Q${k+1}</b> ${esc(r.q)}<br>${r.ok?'Answer: <b>'+esc(r.a)+'</b>':'You: <b>'+esc(r.u)+'</b> · Answer: <b>'+esc(r.a)+'</b>'}${r.m?`<br><small>${r.m} wrong flip(s)</small>`:''}</div>`).join('')}<div style=text-align:center><button class=bigbtn onclick=go(${i},${d})>Play again 🔁</button><button class=ghost onclick=res()>← Back to results</button></div>`;
+ $('#mo').setAttribute('d','M54 76 Q70 98 86 76');ms.forEach((m,k)=>setTimeout(()=>{const e=$('#ms');if(e){const b=document.createElement('div');b.className='bub m';b.innerHTML=m;e.appendChild(b)}},k*650))}
+/* ---------- mood tab ---------- */
+const BOT=`<svg id=bot viewBox="0 0 140 130" width=120 height=120><line class=l x1=70 y1=12 x2=70 y2=28 /><circle class=p cx=70 cy=10 r=6 /><rect class=h x=20 y=28 width=100 height=84 rx=26 /><rect class=f x=32 y=42 width=76 height=50 rx=18 /><ellipse class=e cx=54 cy=62 rx=8 ry=10 /><ellipse class=e cx=86 cy=62 rx=8 ry=10 /><path id=mo class=s d="M58 80 Q70 90 82 80" /><rect class=p x=6 y=58 width=10 height=26 rx=5 /><rect class=p x=124 y=58 width=10 height=26 rx=5 /></svg>`;
+const Q=[['How’s your energy today?',[['😴 Sleepy','c',0],['🙂 Okay','f',1],['⚡ Hyper','e',2],['🚀 Wired!','e',3]]],
+['How’s your focus right now?',[['🌀 All over the place','c',0],['😐 Meh','m',1],['🎯 Pretty good','f',2],['🔥 Laser sharp','f',3]]],
+['How are you feeling?',[['😤 Stressed','c',0],['🥱 Bored','e',1],['😄 Happy','m',2],['😔 A bit low','c',0]]],
+['How much scrolling did you do today?',[['📵 Barely any','f',2],['📱 Some','m',1],['📺 A lot','c',1],['🧟 I’m rotted','c',0]]],
+['What do you want from a puzzle?',[['🧘 Chill time','c',0],['💪 A challenge','f',3],['⚡ A quick win','e',1],['🎲 Surprise me','m',2]]]];
+const POOL={c:[9,2,4,1,7],f:[5,0,13,11,10],e:[12,6,14,0,8],m:[3,9,6,7]};
+function mood(){cl();cl=()=>{};music(0);drawRot();let i=0,lv=0,sc={c:0,f:0,e:0,m:0};
+ main.innerHTML=`<div class=botwrap>${BOT}<div id=bub class=bub></div></div><div id=ans></div>`;
+ const bub=$('#bub'),an=$('#ans'),mo=$('#mo'),bot=$('#bot');
+ function ask(){if(i>=5)return fin();mo.setAttribute('d','M58 80 Q70 90 82 80');bub.innerHTML=(i?'':'Hi, I’m Rotbot! 🤖 Let’s check your vibe.<br>')+`<small style="color:var(--mu)">Question ${i+1} of 5</small><br>${Q[i][0]}`;an.innerHTML='';Q[i][1].forEach(([t,k,v])=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{sc[k]++;lv+=v;i++;react()};an.appendChild(b)})}
+ function react(){an.innerHTML='';mo.setAttribute('d','M54 76 Q70 98 86 76');bot.classList.remove('hop');void bot.offsetWidth;bot.classList.add('hop');bub.textContent=P(['Got it! ✨','Nice one!','Okay okay 👀','Noted! 🧠','Beep boop, love it!']);setTimeout(ask,650)}
+ function fin(){const k=Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0],gi=P(POOL[k]),d=Math.round(lv/5);mo.setAttribute('d','M54 76 Q70 98 86 76');bub.innerHTML=`All done! 🎉<br>Your brain needs <b>${G[gi].e} ${G[gi].name}</b> on <b style="color:${LC[d]}">${LV[d]}</b> mode.`;an.innerHTML=`<div style="text-align:center"><button class=bigbtn onclick="go(${gi},${d})">Let’s go! 🚀</button><button class=ghost onclick=mood()>Retake the quiz</button></div>`}
+ ask()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));b.dataset.t=='mood'?mood():home()});
+home();
+</script></body></html>
